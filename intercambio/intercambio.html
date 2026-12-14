@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intercambio Navideño</title>
+  <style>
+    :root {
+      --bg: #0f241b;
+      --card: #183629;
+      --accent: #d62828;
+      --accent-hover: #b71c1c;
+      --gold: #f4c95d;
+      --text: #f7f9f8;
+      --muted: #b7cbc1;
+      --border: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1d4433, var(--bg) 70%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 28px 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 660px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.8rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 22px;
+    }
+
+    .draw-box {
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .winner {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--gold);
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-draw {
+      background: var(--accent);
+      color: #fff;
+      font-size: 1.05rem;
+      padding: 14px 24px;
+    }
+
+    .btn-draw:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+    }
+
+    .btn-reset:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .lists {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 540px) {
+      .lists {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: rgba(0, 0, 0, 0.18);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .panel h2 {
+      font-size: 0.98rem;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    li {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .used {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-style: italic;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>🎄 Intercambio Navideño</h1>
+    <p class="subtitle">Cada nombre que sale se elimina de disponibles y nunca se repite.</p>
+
+    <section class="draw-box">
+      <div class="label">Nombre sorteado</div>
+      <div class="winner" id="winnerDisplay">Listo para sortear</div>
+      <div class="actions">
+        <button type="button" class="btn-draw" id="drawBtn">🎁 Sortear nombre</button>
+        <button type="button" class="btn-reset" id="resetBtn">Reiniciar sorteo</button>
+      </div>
+    </section>
+
+    <section class="lists">
+      <div class="panel">
+        <h2>Disponibles <span class="badge" id="availableCount">9</span></h2>
+        <ul id="availableList"></ul>
+      </div>
+      <div class="panel">
+        <h2>Ya salieron <span class="badge" id="usedCount">0</span></h2>
+        <ul id="usedList"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "intercambio_sin_repetir_v1";
+    const INITIAL_NAMES = [
+      "Lupita",
+      "Alexa",
+      "Stacey",
+      "Irma",
+      "Anna",
+      "Miguel",
+      "Lezly",
+      "Aiber",
+      "Tavo"
+    ];
+
+    let state = loadState();
+
+    const winnerDisplay = document.getElementById("winnerDisplay");
+    const drawBtn = document.getElementById("drawBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const availableList = document.getElementById("availableList");
+    const usedList = document.getElementById("usedList");
+    const availableCount = document.getElementById("availableCount");
+    const usedCount = document.getElementById("usedCount");
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.available) && Array.isArray(parsed.used)) {
+            return {
+              available: parsed.available,
+              used: parsed.used,
+              lastWinner: parsed.lastWinner || null
+            };
+          }
+        }
+      } catch (_) {}
+      return {
+        available: [...INITIAL_NAMES],
+        used: [],
+        lastWinner: null
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function render() {
+      availableCount.textContent = state.available.length;
+      usedCount.textContent = state.used.length;
+
+      if (state.lastWinner) {
+        winnerDisplay.textContent = state.lastWinner;
+      } else if (state.available.length === 0) {
+        winnerDisplay.textContent = "¡Ya salieron los 9!";
+      } else {
+        winnerDisplay.textContent = "Listo para sortear";
+      }
+
+      drawBtn.disabled = state.available.length === 0;
+
+      availableList.innerHTML = state.available.length
+        ? state.available.map((name) => `<li>${name}</li>`).join("")
+        : `<li class="empty">No quedan nombres disponibles</li>`;
+
+      usedList.innerHTML = state.used.length
+        ? state.used.map((name) => `<li class="used">${name}</li>`).join("")
+        : `<li class="empty">Aún no sale ningún nombre</li>`;
+    }
+
+    drawBtn.addEventListener("click", () => {
+      if (state.available.length === 0) return;
+
+      const randomIndex = Math.floor(Math.random() * state.available.length);
+      const [picked] = state.available.splice(randomIndex, 1);
+      state.used.push(picked);
+      state.lastWinner = picked;
+
+      saveState();
+      render();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (state.used.length === 0 && !state.lastWinner) return;
+      if (!confirm("¿Quieres reiniciar el sorteo y volver a tener los 9 nombres disponibles?")) return;
+
+      state = {
+        available: [...INITIAL_NAMES],
+        used: [],
+        lastWinner: null
+      };
+      saveState();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
+
